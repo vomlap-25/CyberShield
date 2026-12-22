@@ -4,302 +4,382 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CyberShield | Cyber Safety Platform</title>
+    <title>CyberShield | Phishing & Scam Protection Platform</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <!-- Navigation Bar -->
-    <header>
-        <nav class="navbar">
+    <!-- Navigation -->
+    <header class="site-header">
+        <div class="container">
+            <nav class="navbar" aria-label="Primary Navigation">
+                <a href="index.html" class="brand">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </span>
+                    <span>Cyber<span class="accent">Shield</span></span>
+                </a>
 
-            <h2 class="logo">🛡️ CyberShield</h2>
+                <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
 
-            <div class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="#scanner">Scam Scanner</a>
-                <a href="#awareness">Awareness</a>
-                <a href="#tips">Safety Tips</a>
-                <a href="#quiz">Cyber Quiz</a>
-                <a href="dashboard.html">Dashboard</a>
-                <a href="login.html" id="loginLink">Login</a>
-                <a href="#" id="logoutLink" style="display:none;">Logout</a>
-            </div>
+                <div class="nav-menu" id="navMenu">
+                    <ul class="nav-links">
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#benefits">Benefits</a></li>
+                        <li><a href="#threats">Threats</a></li>
+                    </ul>
 
-        </nav>
+                    <div class="nav-actions" id="guestNavActions">
+                        <a href="login.html" class="btn btn-ghost btn-sm">Sign In</a>
+                        <a href="signup.html" class="btn btn-primary btn-sm">Get Started</a>
+                    </div>
+
+                    <div class="nav-actions" id="authNavActions" style="display: none;">
+                        <a href="dashboard.html" class="btn btn-primary btn-sm">Go to Dashboard</a>
+                        <button type="button" id="landingLogoutBtn" class="btn btn-secondary btn-sm">Logout</button>
+                    </div>
+                </div>
+            </nav>
+        </div>
     </header>
 
-    <!-- Homepage -->
-    <section id="home" class="hero">
-        <h1>Stay Safe in the Digital World</h1>
-        <p>Protect yourself from phishing attacks,
-            digital arrest scams and malicious applications.</p>
-        <a href="#scanner" class="btn">Check for Scams</a>
-    </section>
+    <!-- Hero Section -->
+    <main>
+        <section class="hero-section">
+            <div class="container hero-grid">
+                <div>
+                    <div class="hero-eyebrow">
+                        <span class="pulse-dot" aria-hidden="true"></span>
+                        Proactive Scam & Phishing Defense
+                    </div>
 
-    <!-- Scam Scanner -->
-    <section id="scanner" class="scanner">
-        <h2>Scam Detection Center</h2>
-        <p>Check suspicious links and messages before trusting them.</p>
+                    <h1 class="hero-title">
+                        Detect Suspicious Links &amp; Scams <span class="text-orange">Before You Click</span>
+                    </h1>
 
-        <div class="scanner-container">
-            <h3>🔗 Check Suspicious Website Link</h3>
-            <input type="text" id="urlInput"
-                placeholder="Paste your suspicious website link here...">
-            <button onclick="checkURL()">Scan Link</button>
-            <div id="urlResult"></div>
+                    <p class="hero-description">
+                        CyberShield is an intelligent cybersecurity triage platform that helps individuals inspect suspicious URLs, SMS messages, WhatsApp forwards, and phishing emails with transparent risk scores and actionable safety guidance.
+                    </p>
 
-            <hr>
+                    <div class="hero-cta" id="heroGuestCta">
+                        <a href="signup.html" class="btn btn-primary btn-lg">Get Started Free</a>
+                        <a href="login.html" class="btn btn-secondary btn-lg">Sign In</a>
+                    </div>
 
-            <h3>💬 Check Suspicious Message</h3>
-            <textarea id="messageInput"
-                placeholder="Paste your suspicious SMS, WhatsApp message or email here..."></textarea>
-            <button onclick="checkMessage()">Analyse Message</button>
-            <div id="messageResult"></div>
+                    <div class="hero-cta" id="heroAuthCta" style="display: none;">
+                        <a href="dashboard.html" class="btn btn-primary btn-lg">Open Security Dashboard</a>
+                        <a href="url-scanner.html" class="btn btn-secondary btn-lg">Launch URL Scanner</a>
+                    </div>
 
-            <p class="scanner-note">
-                ⚠️ Note: This is a basic demo scanner.
-                Always verify suspicious links and messages carefully.
-                A low-risk result does not guarantee safety.
-            </p>
-        </div>
-    </section>
-
-    <!-- Dashboard -->
-    <section id="dashboard">
-        <h2>CyberShield Dashboard</h2>
-
-        <div class="scanner-container">
-            <h3>Stay Protected Online!</h3>
-
-            <div class="stats-container">
-                <div class="stat-box">
-                    <h3 id="totalLinks">0</h3>
-                    <p>Total Links Scanned</p>
+                    <div class="hero-trust">
+                        <div class="trust-item">
+                            <strong>URL Threat Engine</strong>
+                            <span>Protocol, TLD &amp; spoofing checks</span>
+                        </div>
+                        <div class="trust-item">
+                            <strong>Message Analyzer</strong>
+                            <span>Phishing, OTP &amp; digital arrest lures</span>
+                        </div>
+                        <div class="trust-item">
+                            <strong>Personal Telemetry</strong>
+                            <span>Persistent PostgreSQL scan history</span>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="stat-box">
-                    <h3 id="totalMessages">0</h3>
-                    <p>Messages Analysed</p>
+                <!-- Live Threat Assessment Preview -->
+                <div class="hero-preview" aria-label="Example threat assessment preview">
+                    <div class="preview-header">
+                        <span class="badge badge-orange">LIVE TRIAGE PREVIEW</span>
+                        <span>RISK ENGINE v2.0</span>
+                    </div>
+
+                    <div class="preview-url-box">
+                        http://verify-sbi-kyc.support-login.xyz/auth?otp=required
+                    </div>
+
+                    <div class="preview-score-row">
+                        <div>
+                            <span class="badge badge-dangerous">DANGEROUS</span>
+                        </div>
+                        <div class="preview-score-value">92 / 100</div>
+                    </div>
+
+                    <div class="score-bar-track">
+                        <div class="score-bar-fill dangerous" style="width: 92%;"></div>
+                    </div>
+
+                    <div class="preview-findings">
+                        <div class="preview-finding">
+                            <span>Brand Impersonation (sbi)</span>
+                            <span class="badge badge-dangerous">+40 pts</span>
+                        </div>
+                        <div class="preview-finding">
+                            <span>High-Risk .xyz TLD &amp; HTTP</span>
+                            <span class="badge badge-suspicious">+40 pts</span>
+                        </div>
+                        <div class="preview-finding">
+                            <span>Sensitive Action Keywords</span>
+                            <span class="badge badge-suspicious">+12 pts</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="landing-section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">Core Capabilities</span>
+                    <h2>Built to Spot Modern Digital Scams</h2>
+                    <p>Every tool in CyberShield is engineered to give you fast, clear signals when evaluating unfamiliar links and messages.</p>
                 </div>
 
-                <div class="stat-box">
-                    <h3 id="highRisk">0</h3>
-                    <p>High Risk Detections</p>
+                <div class="card-grid-3">
+                    <article class="feature-card">
+                        <div class="icon-box" aria-hidden="true">🔗</div>
+                        <h3>URL Pattern Scanner</h3>
+                        <p>Inspects protocols, raw IP hosts, homograph encodings, shortened links, suspicious TLDs, deep subdomains, and brand impersonation attempts.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="icon-box" aria-hidden="true">💬</div>
+                        <h3>Message &amp; Phishing Scanner</h3>
+                        <p>Analyzes SMS, WhatsApp, and email text for OTP harvesting, digital arrest extortion, fake job offers, urgency pressure, and embedded risky links.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="icon-box" aria-hidden="true">📊</div>
+                        <h3>Personal Security Dashboard</h3>
+                        <p>Tracks your total scans, safe, suspicious, and dangerous detections, plus your recent scan activity stored securely in PostgreSQL.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="icon-box" aria-hidden="true">🎯</div>
+                        <h3>Transparent Risk Scoring</h3>
+                        <p>Displays a 0–100 risk score alongside every matched indicator so you understand why a link or message was flagged.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="icon-box" aria-hidden="true">🛡️</div>
+                        <h3>Cyber Safety Awareness Hub</h3>
+                        <p>Includes an interactive safety checklist, daily cyber hygiene tips, scam breakdown guides, and a knowledge check quiz.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="icon-box" aria-hidden="true">⚠️</div>
+                        <h3>Honest Safety Guidance</h3>
+                        <p>Never gives false certainty—every low-risk scan reminds you that automated checks cannot guarantee safety and outlines next steps.</p>
+                    </article>
                 </div>
             </div>
+        </section>
 
-            <p>Scan suspicious links and messages to stay safe.</p>
+        <!-- How It Works Section -->
+        <section id="how-it-works" class="landing-section alt-bg">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">How It Works</span>
+                    <h2>From Suspicious Input to Clear Verdict in Seconds</h2>
+                    <p>A streamlined workflow designed so anyone can evaluate potential threats without technical expertise.</p>
+                </div>
+
+                <div class="card-grid-4">
+                    <article class="step-card">
+                        <div class="step-number">1</div>
+                        <h3>Create Your Account</h3>
+                        <p>Sign up in seconds with secure bcrypt password hashing and protected session management.</p>
+                    </article>
+
+                    <article class="step-card">
+                        <div class="step-number">2</div>
+                        <h3>Select a Scanner</h3>
+                        <p>Open the URL Scanner or Message Scanner directly from your personalized CyberShield dashboard.</p>
+                    </article>
+
+                    <article class="step-card">
+                        <div class="step-number">3</div>
+                        <h3>Inspect Threat Signals</h3>
+                        <p>Paste the link or message. CyberShield evaluates multi-layer heuristics and extracts embedded URLs.</p>
+                    </article>
+
+                    <article class="step-card">
+                        <div class="step-number">4</div>
+                        <h3>Act &amp; Track History</h3>
+                        <p>Review the Safe, Suspicious, or Dangerous verdict, follow tailored advice, and revisit past scans anytime.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Benefits Section -->
+        <section id="benefits" class="landing-section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">Why CyberShield</span>
+                    <h2>Practical Protection for Everyday Users</h2>
+                    <p>Designed around clarity, speed, and real-world scam patterns rather than confusing security jargon.</p>
+                </div>
+
+                <div class="card-grid-2">
+                    <article class="feature-card">
+                        <h3>Verify Before Engaging</h3>
+                        <p>Most phishing and OTP scams rely on panic and speed. Taking 10 seconds to scan a link or message breaks the scammer's urgency loop.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <h3>Multi-Vector Message + Link Checks</h3>
+                        <p>When you scan a message, CyberShield automatically extracts any URLs inside the text and runs URL risk checks on them too.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <h3>Persistent Personal Audit Trail</h3>
+                        <p>Every scan is saved to your authenticated account in PostgreSQL, giving you real-time stats and a searchable history of past checks.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <h3>Zero False Guarantees</h3>
+                        <p>Attackers constantly register fresh domains. CyberShield clearly explains what passed and reminds you to verify high-stakes requests independently.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Common Threats & Helpline Section -->
+        <section id="threats" class="landing-section alt-bg">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">Threat Landscape</span>
+                    <h2>Common Cyber Scams We Help You Spot</h2>
+                    <p>Recognize the warning signs of prevalent fraud tactics before they compromise your accounts.</p>
+                </div>
+
+                <div class="card-grid-4" style="margin-bottom: 40px;">
+                    <article class="feature-card">
+                        <div class="icon-box" aria-hidden="true">🎣</div>
+                        <h3>Phishing Links</h3>
+                        <p>Lookalike login pages impersonating banks, wallets, and email providers to harvest passwords and OTPs.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="icon-box" aria-hidden="true">📞</div>
+                        <h3>Digital Arrest Scams</h3>
+                        <p>Fraudsters impersonating police or customs officials with fake arrest warrants to coerce urgent transfers.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="icon-box" aria-hidden="true">💼</div>
+                        <h3>Fake Job Offers</h3>
+                        <p>Unrealistic work-from-home offers demanding upfront registration fees, deposits, or sensitive ID documents.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="icon-box" aria-hidden="true">📱</div>
+                        <h3>Malicious Apps &amp; APKs</h3>
+                        <p>Requests to install unverified APKs or remote-access tools like screen-sharing apps to drain accounts.</p>
+                    </article>
+                </div>
+
+                <div class="helpline-banner">
+                    <div>
+                        <span class="badge badge-orange" style="margin-bottom: 10px;">EMERGENCY SUPPORT</span>
+                        <h3>Already Targeted by Financial Cyber Fraud?</h3>
+                        <p>If you are in India and have lost money or shared sensitive banking details with a scammer, report immediately via the National Cyber Crime Helpline or official portal.</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="helpline-number">1930</div>
+                        <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="margin-top: 8px;">
+                            Visit cybercrime.gov.in
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final CTA -->
+        <section class="landing-section">
+            <div class="container">
+                <div class="cta-box">
+                    <h2>Ready to Secure Your Digital Habits?</h2>
+                    <p>Create your CyberShield account to unlock the URL Scanner, Message Scanner, live security statistics, and interactive awareness tools.</p>
+                    <div class="hero-cta" style="justify-content: center; margin-bottom: 0;">
+                        <a href="signup.html" class="btn btn-primary btn-lg">Get Started Now</a>
+                        <a href="login.html" class="btn btn-secondary btn-lg">Sign In to Account</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>&copy; 2026 CyberShield. Stay Alert. Think Smart. Stay Safe.</p>
+            <div class="footer-links">
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="login.html">Sign In</a>
+                <a href="signup.html">Get Started</a>
+            </div>
         </div>
-    </section>
-
-    <!-- Awareness -->
-    <section id="awareness">
-        <h2>Know the Common Cyber Scams</h2>
-        <p>Learn how scammers trick people and how to stay protected.</p>
-
-        <div class="scam-container">
-            <div class="scam-card">
-                <h3>🎣 Phishing Scams</h3>
-                <p>Fake emails and websites that steal your passwords and banking details.</p>
-            </div>
-
-            <div class="scam-card">
-                <h3>📞 Digital Arrest Scams</h3>
-                <p>Fraudsters pretend to be police officers and threaten people to demand money.</p>
-            </div>
-
-            <div class="scam-card">
-                <h3>💼 Fake Job Offers</h3>
-                <p>Scammers promise easy jobs and ask for registration fees or personal information.</p>
-            </div>
-
-            <div class="scam-card">
-                <h3>📱 Malicious Applications</h3>
-                <p>Dangerous apps that may steal personal information or misuse device permissions.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Emergency Help -->
-    <section id="emergency">
-        <h2>🚨 Need Help? Report Cybercrime</h2>
-        <p>If you are a victim of online fraud, report it immediately.</p>
-
-        <div class="scanner-container">
-            <h3>Cyber Crime Helpline</h3>
-            <h2>1930</h2>
-            <p>Call 1930 to report financial cyber fraud in India.</p>
-
-            <br>
-
-            <a href="https://cybercrime.gov.in/"
-                target="_blank" rel="noopener noreferrer"
-                class="btn">Report Cybercrime Online</a>
-        </div>
-    </section>
-
-    <!-- Safety Tips -->
-    <section id="tips">
-        <h2>🛡️ Cyber Safety Tips</h2>
-        <p>Follow these simple rules to stay safe online.</p>
-
-        <div class="scam-container">
-            <div class="scam-card">
-                <h3>🔐 Protect Your Password</h3>
-                <p>Use strong passwords and never share them with anyone.</p>
-            </div>
-
-            <div class="scam-card">
-                <h3>📩 Avoid Unknown Links</h3>
-                <p>Never click suspicious links received through SMS or email.</p>
-            </div>
-
-            <div class="scam-card">
-                <h3>🔑 Never Share OTP</h3>
-                <p>Never share your OTP, PIN or banking details with strangers.</p>
-            </div>
-
-            <div class="scam-card">
-                <h3>📱 Download Safe Apps</h3>
-                <p>Install applications only from trusted sources.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Daily Cyber Safety Tip -->
-    <section id="dailyTip">
-        <h2>💡 Cyber Safety Tip of the Day</h2>
-
-        <div class="scanner-container">
-            <p id="dailyTipText">Loading your daily safety tip...</p>
-            <button onclick="showDailyTip()">🔄 New Tip</button>
-        </div>
-    </section>
-
-    <!-- Cyber Safety Checklist -->
-    <section id="checklist">
-        <h2>✅ My Cyber Safety Checklist</h2>
-
-        <div class="scanner-container">
-
-            <label>
-                <input type="checkbox" class="safetyCheck">
-                I use strong passwords.
-            </label>
-
-            <br><br>
-
-            <label>
-                <input type="checkbox" class="safetyCheck">
-                I never share my OTP.
-            </label>
-
-            <br><br>
-
-            <label>
-                <input type="checkbox" class="safetyCheck">
-                I avoid suspicious links.
-            </label>
-
-            <br><br>
-
-            <label>
-                <input type="checkbox" class="safetyCheck">
-                I use two-factor authentication.
-            </label>
-
-            <br><br>
-
-            <label>
-                <input type="checkbox" class="safetyCheck">
-                I download apps from trusted sources.
-            </label>
-
-            <h3 id="checkProgress">Completed: 0/5</h3>
-
-            <div class="progress-container">
-                <div id="progressBar"></div>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- Cyber Safety Quiz -->
-    <section id="quiz">
-        <h2>🧠 Test Your Cyber Safety Knowledge</h2>
-
-        <p>Answer these questions and see how cyber-safe you are!</p>
-
-        <div class="scanner-container">
-
-            <h3>1. Should you share your OTP with anyone?</h3>
-
-            <button onclick="checkAnswer(1, 'wrong')">Yes</button>
-            <button onclick="checkAnswer(1, 'correct')">No</button>
-
-            <p id="answer1"></p>
-
-            <hr>
-
-            <h3>2. What should you do with a suspicious link?</h3>
-
-            <button onclick="checkAnswer(2, 'correct')">Avoid clicking it</button>
-            <button onclick="checkAnswer(2, 'wrong')">Click immediately</button>
-
-            <p id="answer2"></p>
-
-            <hr>
-
-            <h3>3. What is the cybercrime helpline in India?</h3>
-
-            <button onclick="checkAnswer(3, 'wrong')">100</button>
-            <button onclick="checkAnswer(3, 'correct')">1930</button>
-
-            <p id="answer3"></p>
-
-            <h3 id="quizScore">Your Score: 0/3</h3>
-
-            <button onclick="resetQuiz()">🔄 Try Again</button>
-
-        </div>
-    </section>
-
-    <!-- About CyberShield -->
-    <section id="about">
-        <h2>About CyberShield</h2>
-
-        <div class="scanner-container">
-
-            <p>
-                CyberShield is a cyber safety awareness platform
-                designed to help people identify common online scams,
-                understand cyber threats and develop safe digital habits.
-            </p>
-
-            <p>
-                Our mission is to create awareness about online fraud
-                and encourage everyone to stay alert and protected
-                in the digital world.
-            </p>
-
-            <h3>Stay Alert. Think Smart. Stay Safe. 🛡️</h3>
-
-        </div>
-    </section>
-
-    <!-- Back to Top Button -->
-    <button id="backToTop" onclick="scrollToTop()">
-        ⬆ Back to Top
-    </button>
-
-    <footer>
-        <p>© 2026 CyberShield | Stay Alert, Stay Safe.</p>
     </footer>
 
-    <!-- JavaScript -->
-    <script src="script.js"></script>
+    <script>
+        (function () {
+            const navToggle = document.getElementById("navToggle");
+            const navMenu = document.getElementById("navMenu");
 
+            if (navToggle && navMenu) {
+                navToggle.addEventListener("click", function () {
+                    const expanded = navMenu.classList.toggle("open");
+                    navToggle.setAttribute("aria-expanded", String(expanded));
+                });
+
+                navMenu.querySelectorAll("a").forEach(function (link) {
+                    link.addEventListener("click", function () {
+                        navMenu.classList.remove("open");
+                        navToggle.setAttribute("aria-expanded", "false");
+                    });
+                });
+            }
+
+            fetch("/me", { credentials: "same-origin" })
+                .then(function (res) {
+                    if (!res.ok) throw new Error("Not authenticated");
+                    return res.json();
+                })
+                .then(function () {
+                    document.getElementById("guestNavActions").style.display = "none";
+                    document.getElementById("authNavActions").style.display = "flex";
+                    document.getElementById("heroGuestCta").style.display = "none";
+                    document.getElementById("heroAuthCta").style.display = "flex";
+                })
+                .catch(function () {
+                    // Guest view remains visible
+                });
+
+            const logoutBtn = document.getElementById("landingLogoutBtn");
+            if (logoutBtn) {
+                logoutBtn.addEventListener("click", async function () {
+                    try {
+                        await fetch("/logout", { method: "POST", credentials: "same-origin" });
+                    } finally {
+                        window.location.href = "login.html?loggedOut=1";
+                    }
+                });
+            }
+        })();
+    </script>
 </body>
+
 </html>

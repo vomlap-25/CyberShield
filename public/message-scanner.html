@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield | Message Scanner</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="app-body">
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Dashboard Navigation">
+            <div class="sidebar-brand">
+                <a href="dashboard.html" class="brand">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </span>
+                    <span>Cyber<span class="accent">Shield</span></span>
+                </a>
+            </div>
+
+            <div class="sidebar-section-label">Security Workspace</div>
+
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-link">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="url-scanner.html" class="sidebar-link">
+                    <span>🔗</span>
+                    <span>URL Scanner</span>
+                </a>
+                <a href="message-scanner.html" class="sidebar-link active">
+                    <span>💬</span>
+                    <span>Message Scanner</span>
+                </a>
+                <a href="awareness.html" class="sidebar-link">
+                    <span>🛡️</span>
+                    <span>Cyber Safety Hub</span>
+                </a>
+                <a href="index.html" class="sidebar-link">
+                    <span>🏠</span>
+                    <span>Landing Page</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-name" id="sidebarUserName">Loading...</div>
+                    <div class="sidebar-user-email" id="sidebarUserEmail">Authenticating...</div>
+                </div>
+                <button type="button" id="logoutBtn" class="btn-logout">
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="app-main">
+            <div class="app-topbar">
+                <div class="topbar-left">
+                    <button type="button" id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+                    <span class="breadcrumb">CyberShield / Message Scanner</span>
+                </div>
+                <a href="dashboard.html" class="btn btn-ghost btn-sm">&larr; Back to Dashboard</a>
+            </div>
+
+            <div class="scanner-grid">
+                <section class="scanner-card">
+                    <span class="badge badge-orange" style="margin-bottom: 12px;">PHISHING &amp; SCAM TRIAGE</span>
+                    <h1>Message Security Scanner</h1>
+                    <p class="scanner-subtitle">
+                        Paste an SMS, WhatsApp forward, or email below to detect scam indicators, OTP or password harvesting, digital arrest threats, urgency manipulation, and embedded suspicious links.
+                    </p>
+
+                    <form id="messageScanForm" novalidate>
+                        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                            <label for="messageInput" class="form-label">Suspicious Message Content</label>
+                            <span id="charCount" style="font-size: 0.78rem; color: var(--text-dim);">0 / 10,000</span>
+                        </div>
+                        <textarea id="messageInput" class="textarea-control" maxlength="10000" placeholder="Paste the SMS, WhatsApp message, or email text here..."></textarea>
+
+                        <div class="sample-pills">
+                            <span style="font-size: 0.8rem; color: var(--text-dim); align-self: center;">Test samples:</span>
+                            <button type="button" class="sample-pill" data-sample="URGENT: Your bank account KYC expired! Verify your account and share your OTP within 2 hours at http://sbi-kyc-update.xyz/login or your account will be blocked.">Bank OTP Phish</button>
+                            <button type="button" class="sample-pill" data-sample="This is Cyber Police calling regarding a parcel seized by customs. An arrest warrant and digital arrest order has been issued. Stay on video call and transfer funds immediately to avoid legal action.">Digital Arrest Scam</button>
+                            <button type="button" class="sample-pill" data-sample="Hi team, reminder that our weekly security review meeting starts at 3:00 PM today in Conference Room B.">Normal Message</button>
+                        </div>
+
+                        <div class="scanner-toolbar">
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <button type="submit" id="scanMessageBtn" class="btn btn-primary">
+                                    <span>Analyze Message</span>
+                                </button>
+                                <button type="button" id="clearMessageBtn" class="btn btn-secondary">Clear</button>
+                            </div>
+                            <span style="font-size: 0.82rem; color: var(--text-dim);">Also inspects any links inside the text</span>
+                        </div>
+                    </form>
+
+                    <div id="messageError" class="alert alert-error" style="display: none;" role="alert"></div>
+                </section>
+
+                <section id="messageResultContainer" aria-live="polite"></section>
+
+                <section class="panel">
+                    <div class="section-heading">
+                        <h2>Recent Message Scans</h2>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="scan-table" aria-label="Recent message scans">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Message Preview</th>
+                                    <th>Verdict</th>
+                                    <th>Score</th>
+                                    <th>Scanned At</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentMessageBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="recentMessageEmpty" class="empty-state" style="display: none;">
+                        <p>No message scans recorded yet.</p>
+                    </div>
+                </section>
+            </div>
+
+            <footer class="app-footer">
+                &copy; 2026 CyberShield &bull; Automated scanning assists threat triage and cannot guarantee safety.
+            </footer>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        (async function () {
+            CyberShield.initAppShell();
+            const user = await CyberShield.ensureAuthenticated();
+            if (!user) return;
+
+            CyberShield.loadRecentScans("recentMessageBody", "recentMessageEmpty", "message", 6);
+
+            const form = document.getElementById("messageScanForm");
+            const input = document.getElementById("messageInput");
+            const charCount = document.getElementById("charCount");
+            const scanBtn = document.getElementById("scanMessageBtn");
+            const clearBtn = document.getElementById("clearMessageBtn");
+            const errorBox = document.getElementById("messageError");
+            const resultContainer = document.getElementById("messageResultContainer");
+
+            function updateCharCount() {
+                charCount.textContent = input.value.length.toLocaleString() + " / 10,000";
+            }
+
+            input.addEventListener("input", updateCharCount);
+
+            document.querySelectorAll(".sample-pill").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    input.value = btn.getAttribute("data-sample") || "";
+                    updateCharCount();
+                    errorBox.style.display = "none";
+                    input.focus();
+                });
+            });
+
+            clearBtn.addEventListener("click", function () {
+                input.value = "";
+                updateCharCount();
+                errorBox.style.display = "none";
+                resultContainer.innerHTML = "";
+                input.focus();
+            });
+
+            form.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                errorBox.style.display = "none";
+
+                const message = input.value.trim();
+                if (!message) {
+                    errorBox.textContent = "Please enter or paste a message to analyze.";
+                    errorBox.style.display = "block";
+                    return;
+                }
+
+                scanBtn.disabled = true;
+                scanBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Analyzing Message...</span>';
+
+                try {
+                    const response = await fetch("/api/scan/message", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "same-origin",
+                        body: JSON.stringify({ message })
+                    });
+
+                    if (response.status === 401) {
+                        window.location.href = "login.html";
+                        return;
+                    }
+
+                    const data = await response.json();
+                    if (!response.ok) {
+                        errorBox.textContent = data.message || "Unable to analyze this message.";
+                        errorBox.style.display = "block";
+                        return;
+                    }
+
+                    CyberShield.renderScanResult(resultContainer, data);
+                    CyberShield.loadRecentScans("recentMessageBody", "recentMessageEmpty", "message", 6);
+                } catch (err) {
+                    errorBox.textContent = "Unable to connect to the scanning service. Please try again.";
+                    errorBox.style.display = "block";
+                } finally {
+                    scanBtn.disabled = false;
+                    scanBtn.innerHTML = "<span>Analyze Message</span>";
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

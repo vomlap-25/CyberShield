@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield | URL Scanner</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="app-body">
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Dashboard Navigation">
+            <div class="sidebar-brand">
+                <a href="dashboard.html" class="brand">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </span>
+                    <span>Cyber<span class="accent">Shield</span></span>
+                </a>
+            </div>
+
+            <div class="sidebar-section-label">Security Workspace</div>
+
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-link">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="url-scanner.html" class="sidebar-link active">
+                    <span>🔗</span>
+                    <span>URL Scanner</span>
+                </a>
+                <a href="message-scanner.html" class="sidebar-link">
+                    <span>💬</span>
+                    <span>Message Scanner</span>
+                </a>
+                <a href="awareness.html" class="sidebar-link">
+                    <span>🛡️</span>
+                    <span>Cyber Safety Hub</span>
+                </a>
+                <a href="index.html" class="sidebar-link">
+                    <span>🏠</span>
+                    <span>Landing Page</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-name" id="sidebarUserName">Loading...</div>
+                    <div class="sidebar-user-email" id="sidebarUserEmail">Authenticating...</div>
+                </div>
+                <button type="button" id="logoutBtn" class="btn-logout">
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="app-main">
+            <div class="app-topbar">
+                <div class="topbar-left">
+                    <button type="button" id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+                    <span class="breadcrumb">CyberShield / URL Scanner</span>
+                </div>
+                <a href="dashboard.html" class="btn btn-ghost btn-sm">&larr; Back to Dashboard</a>
+            </div>
+
+            <div class="scanner-grid">
+                <section class="scanner-card">
+                    <span class="badge badge-orange" style="margin-bottom: 12px;">LINK THREAT ANALYSIS</span>
+                    <h1>URL Security Scanner</h1>
+                    <p class="scanner-subtitle">
+                        Paste a website link below to inspect it for phishing patterns, brand impersonation, unencrypted protocols, raw IP hosts, and suspicious domain extensions.
+                    </p>
+
+                    <form id="urlScanForm" novalidate>
+                        <label for="urlInput" class="form-label">Website URL</label>
+                        <input type="text" id="urlInput" class="input-control" placeholder="e.g. https://example.com or http://verify-account-login.xyz" autocomplete="off">
+
+                        <div class="sample-pills">
+                            <span style="font-size: 0.8rem; color: var(--text-dim); align-self: center;">Test samples:</span>
+                            <button type="button" class="sample-pill" data-sample="http://verify-paypal-account.security-update.xyz/login?otp=1">Phishing Sample</button>
+                            <button type="button" class="sample-pill" data-sample="http://192.168.1.45:8080/banking/login">IP Host Sample</button>
+                            <button type="button" class="sample-pill" data-sample="https://www.wikipedia.org/">Standard HTTPS Sample</button>
+                        </div>
+
+                        <div class="scanner-toolbar">
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <button type="submit" id="scanUrlBtn" class="btn btn-primary">
+                                    <span>Scan Link</span>
+                                </button>
+                                <button type="button" id="clearUrlBtn" class="btn btn-secondary">Clear</button>
+                            </div>
+                            <span style="font-size: 0.82rem; color: var(--text-dim);">Results saved to your account history</span>
+                        </div>
+                    </form>
+
+                    <div id="urlError" class="alert alert-error" style="display: none;" role="alert"></div>
+                </section>
+
+                <section id="urlResultContainer" aria-live="polite"></section>
+
+                <section class="panel">
+                    <div class="section-heading">
+                        <h2>Recent URL Scans</h2>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="scan-table" aria-label="Recent URL scans">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>URL Preview</th>
+                                    <th>Verdict</th>
+                                    <th>Score</th>
+                                    <th>Scanned At</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentUrlBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="recentUrlEmpty" class="empty-state" style="display: none;">
+                        <p>No URL scans recorded yet.</p>
+                    </div>
+                </section>
+            </div>
+
+            <footer class="app-footer">
+                &copy; 2026 CyberShield &bull; Automated scanning assists threat triage and cannot guarantee safety.
+            </footer>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        (async function () {
+            CyberShield.initAppShell();
+            const user = await CyberShield.ensureAuthenticated();
+            if (!user) return;
+
+            CyberShield.loadRecentScans("recentUrlBody", "recentUrlEmpty", "url", 6);
+
+            const form = document.getElementById("urlScanForm");
+            const input = document.getElementById("urlInput");
+            const scanBtn = document.getElementById("scanUrlBtn");
+            const clearBtn = document.getElementById("clearUrlBtn");
+            const errorBox = document.getElementById("urlError");
+            const resultContainer = document.getElementById("urlResultContainer");
+
+            document.querySelectorAll(".sample-pill").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    input.value = btn.getAttribute("data-sample") || "";
+                    errorBox.style.display = "none";
+                    input.focus();
+                });
+            });
+
+            clearBtn.addEventListener("click", function () {
+                input.value = "";
+                errorBox.style.display = "none";
+                resultContainer.innerHTML = "";
+                input.focus();
+            });
+
+            form.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                errorBox.style.display = "none";
+
+                const url = input.value.trim();
+                if (!url) {
+                    errorBox.textContent = "Please enter a website URL before scanning.";
+                    errorBox.style.display = "block";
+                    return;
+                }
+
+                scanBtn.disabled = true;
+                scanBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Scanning URL...</span>';
+
+                try {
+                    const response = await fetch("/api/scan/url", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "same-origin",
+                        body: JSON.stringify({ url })
+                    });
+
+                    if (response.status === 401) {
+                        window.location.href = "login.html";
+                        return;
+                    }
+
+                    const data = await response.json();
+                    if (!response.ok) {
+                        errorBox.textContent = data.message || "Unable to scan this URL.";
+                        errorBox.style.display = "block";
+                        return;
+                    }
+
+                    CyberShield.renderScanResult(resultContainer, data);
+                    CyberShield.loadRecentScans("recentUrlBody", "recentUrlEmpty", "url", 6);
+                } catch (err) {
+                    errorBox.textContent = "Unable to connect to the scanning service. Please try again.";
+                    errorBox.style.display = "block";
+                } finally {
+                    scanBtn.disabled = false;
+                    scanBtn.innerHTML = "<span>Scan Link</span>";
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

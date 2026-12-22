@@ -4,195 +4,276 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>CyberShield | Dashboard</title>
-
+    <title>CyberShield | Security Dashboard</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="dashboard-page">
+<body class="app-body">
 
-    <div class="dashboard-layout">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
+    <div class="app-shell">
         <!-- Sidebar -->
-        <aside class="sidebar">
-
-            <h2>🛡️ CyberShield</h2>
-
-            <p class="sidebar-label">MAIN MENU</p>
-
-            <a href="dashboard.html" class="active">🏠 Dashboard</a>
-
-            <a href="index.html#scanner">🔍 Scam Scanner</a>
-
-            <a href="index.html#awareness">📚 Awareness</a>
-
-            <a href="index.html#tips">💡 Safety Tips</a>
-
-            <a href="index.html#quiz">🧠 Cyber Quiz</a>
-
-            <button onclick="logout()" class="sidebar-logout">
-                🚪 Logout
-            </button>
-
-        </aside>
-
-
-        <!-- Main Content -->
-        <main class="dashboard-main">
-
-            <div class="dashboard-topbar">
-                <p>CYBERSECURITY / DASHBOARD</p>
-                <span>🟢 System Active</span>
+        <aside class="sidebar" id="sidebar" aria-label="Dashboard Navigation">
+            <div class="sidebar-brand">
+                <a href="dashboard.html" class="brand">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </span>
+                    <span>Cyber<span class="accent">Shield</span></span>
+                </a>
             </div>
 
+            <div class="sidebar-section-label">Security Workspace</div>
 
-            <!-- Welcome Section -->
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-link active">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="url-scanner.html" class="sidebar-link">
+                    <span>🔗</span>
+                    <span>URL Scanner</span>
+                </a>
+                <a href="message-scanner.html" class="sidebar-link">
+                    <span>💬</span>
+                    <span>Message Scanner</span>
+                </a>
+                <a href="awareness.html" class="sidebar-link">
+                    <span>🛡️</span>
+                    <span>Cyber Safety Hub</span>
+                </a>
+                <a href="index.html" class="sidebar-link">
+                    <span>🏠</span>
+                    <span>Landing Page</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-name" id="sidebarUserName">Loading...</div>
+                    <div class="sidebar-user-email" id="sidebarUserEmail">Authenticating...</div>
+                </div>
+                <button type="button" id="logoutBtn" class="btn-logout">
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="app-main">
+            <div class="app-topbar">
+                <div class="topbar-left">
+                    <button type="button" id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+                    <span class="breadcrumb">CyberShield / Security Dashboard</span>
+                </div>
+                <div class="status-pill">
+                    <span class="dot" aria-hidden="true"></span>
+                    <span>Protection Active</span>
+                </div>
+            </div>
+
+            <!-- Welcome Banner -->
             <section class="welcome-banner">
-
                 <div>
-                    <p class="welcome-small">WELCOME BACK</p>
-
-                    <h1 id="userName">Loading...</h1>
-
-                    <p id="userEmail">Loading your email...</p>
-
-                    <p class="welcome-description">
-                        Stay protected. Stay aware. Stay secure.
-                    </p>
+                    <div class="welcome-kicker">Authenticated Session</div>
+                    <h1 id="welcomeHeading">Welcome back!</h1>
+                    <p class="welcome-sub" id="welcomeEmail">Loading your security profile...</p>
+                    <div class="welcome-actions">
+                        <a href="url-scanner.html" class="btn btn-primary">Scan a URL</a>
+                        <a href="message-scanner.html" class="btn btn-secondary">Scan a Message</a>
+                    </div>
                 </div>
-
-                <div class="welcome-icon">
-                    🛡️
-                </div>
-
             </section>
 
+            <!-- Real Statistics from PostgreSQL -->
+            <section aria-labelledby="statsHeading">
+                <div class="section-heading">
+                    <h2 id="statsHeading">Live Scan Telemetry</h2>
+                    <span style="font-size: 0.82rem; color: var(--text-dim);">Synced with PostgreSQL</span>
+                </div>
 
-            <!-- Statistics -->
-            <section class="stats-section">
-
-                <h2>Security Overview</h2>
-
-                <div class="dashboard-stats">
-
+                <div class="stats-grid">
                     <div class="stat-card">
-                        <span>🔗</span>
-                        <h2 id="totalLinks">0</h2>
-                        <p>Total Links Scanned</p>
+                        <div class="stat-card-top">
+                            <span class="stat-label">Total Scans Performed</span>
+                            <span class="badge badge-orange">ALL</span>
+                        </div>
+                        <div class="stat-value orange" id="statTotalScans">0</div>
+                        <div class="stat-hint" id="statBreakdown">0 URLs &bull; 0 Messages</div>
                     </div>
 
                     <div class="stat-card">
-                        <span>💬</span>
-                        <h2 id="totalMessages">0</h2>
-                        <p>Messages Analysed</p>
+                        <div class="stat-card-top">
+                            <span class="stat-label">Safe Results</span>
+                            <span class="badge badge-safe">LOW RISK</span>
+                        </div>
+                        <div class="stat-value safe" id="statSafeCount">0</div>
+                        <div class="stat-hint">No automated threats found</div>
                     </div>
 
                     <div class="stat-card">
-                        <span>🚨</span>
-                        <h2 id="highRisk">0</h2>
-                        <p>High-Risk Detections</p>
+                        <div class="stat-card-top">
+                            <span class="stat-label">Suspicious Results</span>
+                            <span class="badge badge-suspicious">CAUTION</span>
+                        </div>
+                        <div class="stat-value suspicious" id="statSuspiciousCount">0</div>
+                        <div class="stat-hint">Warning indicators detected</div>
                     </div>
 
+                    <div class="stat-card">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Dangerous Results</span>
+                            <span class="badge badge-dangerous">HIGH RISK</span>
+                        </div>
+                        <div class="stat-value dangerous" id="statDangerousCount">0</div>
+                        <div class="stat-hint">Likely phishing or scam</div>
+                    </div>
                 </div>
-
             </section>
 
-
-            <!-- Quick Actions -->
-            <section class="quick-section">
-
-                <h2>Quick Actions</h2>
-
-                <div class="dashboard-cards">
-
-                    <div class="dashboard-card">
-                        <h2>🔗</h2>
-                        <h3>Link Scanner</h3>
-                        <p>Check suspicious links before opening them.</p>
-                        <a href="index.html#scanner">Scan a Link →</a>
-                    </div>
-
-                    <div class="dashboard-card">
-                        <h2>💬</h2>
-                        <h3>Message Scanner</h3>
-                        <p>Analyse suspicious messages for scam signs.</p>
-                        <a href="index.html#scanner">Analyse Message →</a>
-                    </div>
-
-                    <div class="dashboard-card">
-                        <h2>🛡️</h2>
-                        <h3>Cyber Awareness</h3>
-                        <p>Learn how to recognise and avoid online scams.</p>
-                        <a href="index.html#awareness">Learn More →</a>
-                    </div>
-
+            <!-- Quick Access Feature Cards -->
+            <section aria-labelledby="featuresHeading">
+                <div class="section-heading">
+                    <h2 id="featuresHeading">Quick-Access Security Tools</h2>
                 </div>
 
+                <div class="quick-grid">
+                    <article class="quick-card">
+                        <div>
+                            <div class="icon-box" aria-hidden="true">🔗</div>
+                            <h3>URL Scanner</h3>
+                            <p>Analyze website links for phishing domains, brand spoofing, unencrypted HTTP, IP hosts, and deceptive redirects.</p>
+                        </div>
+                        <a href="url-scanner.html" class="quick-link">Open URL Scanner &rarr;</a>
+                    </article>
+
+                    <article class="quick-card">
+                        <div>
+                            <div class="icon-box" aria-hidden="true">💬</div>
+                            <h3>Message Scanner</h3>
+                            <p>Inspect SMS, WhatsApp, or email messages for OTP theft, digital arrest coercion, scam phrases, and dangerous embedded links.</p>
+                        </div>
+                        <a href="message-scanner.html" class="quick-link">Open Message Scanner &rarr;</a>
+                    </article>
+
+                    <article class="quick-card">
+                        <div>
+                            <div class="icon-box" aria-hidden="true">🛡️</div>
+                            <h3>Cyber Safety Hub</h3>
+                            <p>Review scam awareness guides, daily security tips, interactive safety checklist, and test yourself with the cyber quiz.</p>
+                        </div>
+                        <a href="awareness.html" class="quick-link">Open Safety Hub &rarr;</a>
+                    </article>
+                </div>
             </section>
 
+            <!-- Recent Scan Activity -->
+            <section aria-labelledby="activityHeading">
+                <div class="section-heading">
+                    <h2 id="activityHeading">Recent Scan Activity</h2>
+                </div>
 
-            <footer class="dashboard-footer">
-                © 2026 CyberShield. Stay Safe in the Digital World.
+                <div class="panel">
+                    <div id="dashboardError" class="alert alert-error" style="display: none; margin-top: 0; margin-bottom: 16px;"></div>
+
+                    <div class="table-wrap">
+                        <table class="scan-table" aria-label="Recent scans">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Target Preview</th>
+                                    <th>Verdict</th>
+                                    <th>Risk Score</th>
+                                    <th>Scanned At</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentScansBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="recentEmptyState" class="empty-state" style="display: none;">
+                        <p>No scans recorded yet. Run your first URL or Message scan to populate your security activity log.</p>
+                        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                            <a href="url-scanner.html" class="btn btn-primary btn-sm">Scan First URL</a>
+                            <a href="message-scanner.html" class="btn btn-secondary btn-sm">Scan First Message</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="app-footer">
+                &copy; 2026 CyberShield &bull; Automated scanning assists threat triage and cannot guarantee safety.
             </footer>
-
         </main>
-
     </div>
 
-
+    <script src="app.js"></script>
     <script>
+        (async function () {
+            CyberShield.initAppShell();
 
-        fetch("/me")
-            .then(response => {
+            const errorBox = document.getElementById("dashboardError");
+            try {
+                const res = await fetch("/api/dashboard", {
+                    credentials: "same-origin",
+                    cache: "no-store"
+                });
 
-                if (!response.ok) {
+                if (res.status === 401) {
                     window.location.href = "login.html";
-                    throw new Error("Not logged in");
+                    return;
                 }
 
-                return response.json();
+                if (!res.ok) {
+                    throw new Error("Unable to load dashboard data.");
+                }
 
-            })
-            .then(user => {
+                const data = await res.json();
+                const user = data.user || {};
+                const stats = data.stats || {};
+                const recent = Array.isArray(data.recentScans) ? data.recentScans : [];
 
-                document.getElementById("userName").innerText =
-                    "Hello, " + user.name + "!";
+                document.getElementById("welcomeHeading").textContent = "Welcome back, " + (user.name || "User") + "!";
+                document.getElementById("welcomeEmail").textContent = "Signed in as " + (user.email || "");
+                document.getElementById("sidebarUserName").textContent = user.name || "User";
+                document.getElementById("sidebarUserEmail").textContent = user.email || "";
 
-                document.getElementById("userEmail").innerText =
-                    user.email;
+                document.getElementById("statTotalScans").textContent = String(stats.totalScans || 0);
+                document.getElementById("statSafeCount").textContent = String(stats.safeCount || 0);
+                document.getElementById("statSuspiciousCount").textContent = String(stats.suspiciousCount || 0);
+                document.getElementById("statDangerousCount").textContent = String(stats.dangerousCount || 0);
+                document.getElementById("statBreakdown").textContent =
+                    (stats.urlScans || 0) + " URLs • " + (stats.messageScans || 0) + " Messages";
 
-                document.getElementById("totalLinks").innerText =
-                    localStorage.getItem("totalLinks") || 0;
+                const tbody = document.getElementById("recentScansBody");
+                const emptyBox = document.getElementById("recentEmptyState");
 
-                document.getElementById("totalMessages").innerText =
-                    localStorage.getItem("totalMessages") || 0;
-
-                document.getElementById("highRisk").innerText =
-                    localStorage.getItem("highRiskCount") || 0;
-
-            })
-            .catch(error => {
-                console.log(error);
-            });
-
-
-        async function logout() {
-
-            const response = await fetch("/logout", {
-                method: "POST"
-            });
-
-            const result = await response.json();
-
-            alert(result.message);
-
-            window.location.href = "login.html";
-
-        }
-
+                if (recent.length === 0) {
+                    tbody.innerHTML = "";
+                    emptyBox.style.display = "block";
+                } else {
+                    emptyBox.style.display = "none";
+                    tbody.innerHTML = recent.map(function (scan) {
+                        return (
+                            "<tr>" +
+                                '<td><span class="badge badge-type">' + CyberShield.escapeHtml(scan.scan_type) + "</span></td>" +
+                                '<td class="scan-target-cell">' + CyberShield.escapeHtml(scan.target_preview) + "</td>" +
+                                "<td>" + CyberShield.riskBadgeHtml(scan.risk_level) + "</td>" +
+                                '<td style="font-family: monospace; font-weight: 700;">' + CyberShield.escapeHtml(scan.risk_score) + "/100</td>" +
+                                '<td style="color: var(--text-dim); font-size: 0.84rem;">' + CyberShield.escapeHtml(CyberShield.formatTimestamp(scan.created_at)) + "</td>" +
+                            "</tr>"
+                        );
+                    }).join("");
+                }
+            } catch (err) {
+                errorBox.textContent = err.message || "Unable to load dashboard statistics.";
+                errorBox.style.display = "block";
+            }
+        })();
     </script>
-
 </body>
 
 </html>

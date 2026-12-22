@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield | Cyber Safety Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="app-body">
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Dashboard Navigation">
+            <div class="sidebar-brand">
+                <a href="dashboard.html" class="brand">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </span>
+                    <span>Cyber<span class="accent">Shield</span></span>
+                </a>
+            </div>
+
+            <div class="sidebar-section-label">Security Workspace</div>
+
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-link">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="url-scanner.html" class="sidebar-link">
+                    <span>🔗</span>
+                    <span>URL Scanner</span>
+                </a>
+                <a href="message-scanner.html" class="sidebar-link">
+                    <span>💬</span>
+                    <span>Message Scanner</span>
+                </a>
+                <a href="awareness.html" class="sidebar-link active">
+                    <span>🛡️</span>
+                    <span>Cyber Safety Hub</span>
+                </a>
+                <a href="index.html" class="sidebar-link">
+                    <span>🏠</span>
+                    <span>Landing Page</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-name" id="sidebarUserName">Loading...</div>
+                    <div class="sidebar-user-email" id="sidebarUserEmail">Authenticating...</div>
+                </div>
+                <button type="button" id="logoutBtn" class="btn-logout">
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="app-main">
+            <div class="app-topbar">
+                <div class="topbar-left">
+                    <button type="button" id="mobileMenuBtn" class="mobile-menu-btn">Menu</button>
+                    <span class="breadcrumb">CyberShield / Cyber Safety Hub</span>
+                </div>
+                <a href="dashboard.html" class="btn btn-ghost btn-sm">&larr; Back to Dashboard</a>
+            </div>
+
+            <!-- Common Cyber Scams -->
+            <section style="margin-bottom: 36px;">
+                <div class="section-heading">
+                    <h2>Know the Common Cyber Scams</h2>
+                </div>
+
+                <div class="card-grid-2">
+                    <article class="feature-card">
+                        <div class="icon-box" aria-hidden="true">🎣</div>
+                        <h3>Phishing Scams</h3>
+                        <p>Fake emails, SMS messages, and lookalike websites designed to steal your passwords, OTPs, and banking details.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="icon-box" aria-hidden="true">📞</div>
+                        <h3>Digital Arrest Scams</h3>
+                        <p>Fraudsters impersonate police, customs, or court officers over video calls and threaten people to extort money.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="icon-box" aria-hidden="true">💼</div>
+                        <h3>Fake Job Offers</h3>
+                        <p>Scammers promise high-paying remote jobs and demand registration fees, deposits, or sensitive identity documents.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="icon-box" aria-hidden="true">📱</div>
+                        <h3>Malicious Applications</h3>
+                        <p>Unverified APK files and remote-access apps that misuse device permissions or steal private banking data.</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Daily Tip & Emergency Helpline -->
+            <section class="card-grid-2" style="margin-bottom: 36px;">
+                <div class="panel">
+                    <span class="badge badge-orange" style="margin-bottom: 12px;">DAILY HYGIENE</span>
+                    <h3 style="color: var(--text-white); font-size: 1.2rem; margin-bottom: 12px;">Cyber Safety Tip of the Day</h3>
+                    <p id="dailyTipText" style="color: var(--text-light); font-size: 1.04rem; margin-bottom: 20px; min-height: 52px;">Loading your safety tip...</p>
+                    <button type="button" id="newTipBtn" class="btn btn-primary btn-sm">New Safety Tip</button>
+                </div>
+
+                <div class="panel" style="border-color: var(--orange-border);">
+                    <span class="badge badge-dangerous" style="margin-bottom: 12px;">EMERGENCY HELPLINE</span>
+                    <h3 style="color: var(--text-white); font-size: 1.2rem; margin-bottom: 8px;">Report Cybercrime Immediately</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 12px;">Call <strong>1930</strong> to report financial cyber fraud in India, or file an official complaint online.</p>
+                    <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                        <span class="helpline-number" style="font-size: 1.8rem;">1930</span>
+                        <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                            Report at cybercrime.gov.in
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Safety Checklist & Quiz -->
+            <section class="card-grid-2">
+                <!-- Interactive Checklist -->
+                <div class="panel">
+                    <div class="section-heading">
+                        <h2>My Cyber Safety Checklist</h2>
+                    </div>
+
+                    <label class="checklist-item">
+                        <input type="checkbox" class="safetyCheck">
+                        <span>I use strong, unique passwords for every account.</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox" class="safetyCheck">
+                        <span>I never share my OTP, PIN, or CVV with anyone.</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox" class="safetyCheck">
+                        <span>I scan or verify suspicious links before clicking.</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox" class="safetyCheck">
+                        <span>I enable two-factor authentication (2FA) wherever possible.</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox" class="safetyCheck">
+                        <span>I install apps only from trusted official stores.</span>
+                    </label>
+
+                    <div style="margin-top: 18px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <strong id="checkProgress" style="color: var(--orange-hover);">Completed: 0/5</strong>
+                            <span id="checkPercent" style="color: var(--text-dim); font-size: 0.86rem;">0%</span>
+                        </div>
+                        <div class="score-bar-track">
+                            <div id="progressBar" class="score-bar-fill safe" style="width: 0%; background: var(--orange);"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Quiz -->
+                <div class="panel">
+                    <div class="section-heading">
+                        <h2>Test Your Cyber Safety Knowledge</h2>
+                    </div>
+
+                    <div class="quiz-question">
+                        <h3>1. Should you share your OTP with anyone claiming to be bank support?</h3>
+                        <div class="quiz-options">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="checkAnswer(1, 'wrong')">Yes</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="checkAnswer(1, 'correct')">No, never</button>
+                        </div>
+                        <p id="answer1" class="quiz-feedback"></p>
+                    </div>
+
+                    <div class="quiz-question">
+                        <h3>2. What should you do with an unexpected suspicious link?</h3>
+                        <div class="quiz-options">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="checkAnswer(2, 'correct')">Avoid clicking &amp; scan it</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="checkAnswer(2, 'wrong')">Open it immediately</button>
+                        </div>
+                        <p id="answer2" class="quiz-feedback"></p>
+                    </div>
+
+                    <div class="quiz-question">
+                        <h3>3. What is the national cybercrime helpline in India?</h3>
+                        <div class="quiz-options">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="checkAnswer(3, 'wrong')">100</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="checkAnswer(3, 'correct')">1930</button>
+                        </div>
+                        <p id="answer3" class="quiz-feedback"></p>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 18px;">
+                        <strong id="quizScore" style="color: var(--orange-hover); font-size: 1.05rem;">Your Score: 0/3</strong>
+                        <button type="button" onclick="resetQuiz()" class="btn btn-primary btn-sm">Try Again</button>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="app-footer">
+                &copy; 2026 CyberShield &bull; Stay Alert. Think Smart. Stay Safe.
+            </footer>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        (async function () {
+            CyberShield.initAppShell();
+            const user = await CyberShield.ensureAuthenticated();
+            if (!user) return;
+
+            const tips = [
+                "Never share your OTP, ATM PIN, or password with anyone—even if they claim to be bank staff.",
+                "Always use strong, unique passwords for email, banking, and social accounts.",
+                "Verify unexpected urgency messages by opening the official app or calling the official helpline directly.",
+                "Never download APK files or remote-control apps like AnyDesk at a stranger's request.",
+                "Enable two-factor authentication (2FA) on all critical accounts.",
+                "Avoid accessing sensitive banking portals over untrusted public Wi-Fi.",
+                "Legitimate employers never ask you to pay registration fees to accept a job offer.",
+                "Law enforcement agencies never conduct 'digital arrests' or demand bail money over video calls."
+            ];
+
+            let currentTipIndex = -1;
+            function showDailyTip() {
+                let nextIndex = Math.floor(Math.random() * tips.length);
+                if (tips.length > 1 && nextIndex === currentTipIndex) {
+                    nextIndex = (nextIndex + 1) % tips.length;
+                }
+                currentTipIndex = nextIndex;
+                document.getElementById("dailyTipText").textContent = tips[nextIndex];
+            }
+
+            document.getElementById("newTipBtn").addEventListener("click", showDailyTip);
+            showDailyTip();
+
+            const checks = document.querySelectorAll(".safetyCheck");
+            const storageKey = "cybershield_checklist_" + user.id;
+
+            try {
+                const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+                checks.forEach(function (box, idx) {
+                    box.checked = Boolean(saved[idx]);
+                });
+            } catch {
+                // Ignore invalid storage
+            }
+
+            function updateChecklistProgress() {
+                const states = Array.from(checks).map(function (c) { return c.checked; });
+                const completed = states.filter(Boolean).length;
+                const percent = Math.round((completed / checks.length) * 100);
+                document.getElementById("checkProgress").textContent = "Completed: " + completed + "/" + checks.length;
+                document.getElementById("checkPercent").textContent = percent + "%";
+                document.getElementById("progressBar").style.width = percent + "%";
+                try {
+                    localStorage.setItem(storageKey, JSON.stringify(states));
+                } catch {
+                    // Ignore storage quota errors
+                }
+            }
+
+            checks.forEach(function (box) {
+                box.addEventListener("change", updateChecklistProgress);
+            });
+            updateChecklistProgress();
+        })();
+
+        let quizScore = 0;
+        let answeredQuestions = [];
+
+        function checkAnswer(question, answer) {
+            if (answeredQuestions.includes(question)) {
+                return;
+            }
+            answeredQuestions.push(question);
+
+            const feedback = document.getElementById("answer" + question);
+            if (answer === "correct") {
+                quizScore++;
+                feedback.style.color = "var(--safe)";
+                feedback.textContent = "Correct! Good security awareness.";
+            } else {
+                feedback.style.color = "var(--dangerous)";
+                feedback.textContent = "Incorrect. Never trust urgency or share sensitive codes.";
+            }
+
+            document.getElementById("quizScore").textContent = "Your Score: " + quizScore + "/3";
+        }
+
+        function resetQuiz() {
+            quizScore = 0;
+            answeredQuestions = [];
+            document.getElementById("quizScore").textContent = "Your Score: 0/3";
+            for (let i = 1; i <= 3; i++) {
+                const el = document.getElementById("answer" + i);
+                el.textContent = "";
+            }
+        }
+    </script>
+</body>
+
+</html>

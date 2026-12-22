@@ -4,90 +4,149 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CyberShield | Sign Up</title>
+    <title>CyberShield | Create Account</title>
     <link rel="stylesheet" href="login.css">
 </head>
 
 <body>
 
-    <div class="login-container">
+    <div class="auth-card">
+        <a href="index.html" class="auth-brand">
+            <span class="auth-brand-mark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+            </span>
+            <span>Cyber<span class="accent">Shield</span></span>
+        </a>
 
-        <h1>🛡️ CyberShield</h1>
+        <h1 class="auth-title">Create Your Account</h1>
+        <p class="auth-subtitle">Start scanning suspicious links and messages in seconds</p>
 
-        <p class="subtitle">Create Your Account</p>
+        <div id="authMessage" class="auth-message" role="alert" aria-live="polite"></div>
 
-        <form id="signupForm">
+        <form id="signupForm" novalidate>
+            <div class="form-group">
+                <label for="signupName">Full Name</label>
+                <input type="text" id="signupName" name="name" placeholder="Enter your full name" autocomplete="name" required>
+            </div>
 
-            <input type="text" id="signupName"
-                placeholder="Enter Your Name" required>
+            <div class="form-group">
+                <label for="signupEmail">Email Address</label>
+                <input type="email" id="signupEmail" name="email" placeholder="you@example.com" autocomplete="email" required>
+            </div>
 
-            <input type="email" id="signupEmail"
-                placeholder="Enter Your Email" required>
+            <div class="form-group">
+                <label for="password">Password (minimum 6 characters)</label>
+                <div class="input-wrap">
+                    <input type="password" id="password" name="password" placeholder="Create a strong password" autocomplete="new-password" minlength="6" required>
+                    <button type="button" class="password-toggle" id="togglePassword">Show</button>
+                </div>
+            </div>
 
-            <input type="password" id="password"
-                placeholder="Create Password" required minlength="6">
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password" required>
+            </div>
 
-            <input type="password" id="confirmPassword"
-                placeholder="Confirm Password" required>
-
-            <button type="submit">Sign Up</button>
-
+            <button type="submit" id="signupBtn" class="auth-submit">
+                <span>Create Account</span>
+            </button>
         </form>
 
-        <p class="signup-text">
-            Already have an account?
-            <a href="login.html">Login</a>
+        <p class="auth-footer">
+            Already have an account? <a href="login.html">Sign In</a>
         </p>
 
-        <a href="index.html" class="back-link">← Back to Home</a>
-
+        <div style="text-align: center;">
+            <a href="index.html" class="back-home">&larr; Back to Landing Page</a>
+        </div>
     </div>
 
     <script>
+        (function () {
+            const msgBox = document.getElementById("authMessage");
+            const form = document.getElementById("signupForm");
+            const submitBtn = document.getElementById("signupBtn");
+            const nameInput = document.getElementById("signupName");
+            const emailInput = document.getElementById("signupEmail");
+            const passwordInput = document.getElementById("password");
+            const confirmInput = document.getElementById("confirmPassword");
+            const toggleBtn = document.getElementById("togglePassword");
 
-        document.getElementById("signupForm").addEventListener("submit", async function(event) {
-
-            event.preventDefault();
-
-            const name = document.getElementById("signupName").value;
-            const email = document.getElementById("signupEmail").value;
-            const password = document.getElementById("password").value;
-            const confirmPassword = document.getElementById("confirmPassword").value;
-
-            if (password !== confirmPassword) {
-                alert("Passwords do not match!");
-                return;
+            function showMessage(text, type) {
+                msgBox.textContent = text;
+                msgBox.className = "auth-message visible " + type;
             }
 
-            try {
+            toggleBtn.addEventListener("click", function () {
+                const isPassword = passwordInput.type === "password";
+                passwordInput.type = isPassword ? "text" : "password";
+                confirmInput.type = isPassword ? "text" : "password";
+                toggleBtn.textContent = isPassword ? "Hide" : "Show";
+            });
 
-                const response = await fetch("/signup", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        name,
-                        email,
-                        password
-                    })
-                });
+            form.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                msgBox.className = "auth-message";
 
-                const result = await response.json();
+                const name = nameInput.value.trim();
+                const email = emailInput.value.trim();
+                const password = passwordInput.value;
+                const confirmPassword = confirmInput.value;
 
-                alert(result.message);
-
-                if (response.ok) {
-                    window.location.href = "login.html";
+                if (name.length < 2) {
+                    showMessage("Please enter your full name (at least 2 characters).", "error");
+                    return;
                 }
 
-            } catch (error) {
-                alert("Unable to connect to the server!");
-            }
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+                    showMessage("Please enter a valid email address.", "error");
+                    return;
+                }
 
-        });
+                if (password.length < 6) {
+                    showMessage("Password must be at least 6 characters long.", "error");
+                    return;
+                }
 
+                if (password !== confirmPassword) {
+                    showMessage("Passwords do not match. Please re-enter them.", "error");
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Creating Account...</span>';
+
+                try {
+                    const response = await fetch("/signup", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "same-origin",
+                        body: JSON.stringify({ name, email, password })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        showMessage(data.message || "Unable to create account.", "error");
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = "<span>Create Account</span>";
+                        return;
+                    }
+
+                    showMessage(data.message || "Account created! Redirecting to Sign In...", "success");
+                    setTimeout(function () {
+                        window.location.href = "login.html?registered=1";
+                    }, 700);
+                } catch (error) {
+                    showMessage("Unable to connect to the server. Please try again.", "error");
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = "<span>Create Account</span>";
+                }
+            });
+        })();
     </script>
-
 </body>
+
 </html>
