@@ -1,44 +1,57 @@
-const { Pool } = require("pg");
+const { createClient } = require("@supabase/supabase-js");
 
-if (!process.env.DATABASE_URL) {
-    console.error("DATABASE_URL is missing in environment variables!");
+const SUPABASE_URL = (process.env.SUPABASE_URL || "").trim();
+const SUPABASE_KEY = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_KEY ||
+    ""
+).trim();
+
+if (!SUPABASE_URL || !SUPABASE_KEY) {
+    console.error(
+        "Supabase configuration missing! Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env."
+    );
     process.exit(1);
 }
 
-function resolveSslConfig(connectionString) {
-    if (process.env.DB_SSL === "false") {
-        return false;
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: {
+        autoRefreshToken: false,
+        persistSession: false
     }
-
-    try {
-        const parsed = new URL(connectionString);
-        const hostname = (parsed.hostname || "").toLowerCase();
-        const sslMode = (parsed.searchParams.get("sslmode") || "").toLowerCase();
-
-        if (sslMode === "disable") {
-            return false;
-        }
-
-        const isLocalHost =
-            hostname === "localhost" ||
-            hostname === "127.0.0.1" ||
-            hostname === "::1";
-
-        if (isLocalHost && sslMode !== "require" && sslMode !== "verify-full") {
-            return false;
-        }
-    } catch {
-        // Fall through to default SSL configuration for non-standard URLs
-    }
-
-    return {
-        rejectUnauthorized: false
-    };
-}
-
-const db = new Pool({
-    connectionString: process.env.DATABASE_URL,
-    ssl: resolveSslConfig(process.env.DATABASE_URL)
 });
 
-module.exports = db;
+async function verifySupabaseConnection() {
+    const { error: usersError } = await supabase
+        .from("users")
+        .select("id")
+        .limit(1);
+
+    if (usersError) {
+        if (usersError.code === "PGRST205" || usersError.code === "42P01") {
+            throw new Error(
+                "Supabase tables not found. Run supabase/schema.sql in your Supabase SQL Editor first."
+            );
+        }
+        throw new Error("Supabase connection check failed: " + usersError.message);
+    }
+
+    const { error: scansError } = await supabase
+        .from("scans")
+        .select("id")
+        .limit(1);
+
+    if (scansError) {
+        if (scansError.code === "PGRST205" || scansError.code === "42P01") {
+            throw new Error(
+                "Supabase 'scans' table not found. Run supabase/schema.sql in your Supabase SQL Editor first."
+            );
+        }
+        throw new Error("Supabase scans table check failed: " + scansError.message);
+    }
+}
+
+module.exports = {
+    supabase,
+    verifySupabaseConnection
+};

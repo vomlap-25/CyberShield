@@ -4,7 +4,7 @@ const session = require("express-session");
 const bcrypt = require("bcryptjs");
 const path = require("path");
 const fs = require("fs");
-const db = require("./database");
+const { supabase, verifySupabaseConnection } = require("./database");
 const { analyzeUrl, analyzeMessage } = require("./scanner");
 
 const app = express();
@@ -173,22 +173,33 @@ app.post("/signup", async (req, res) => {
     try {
         const hashedPassword = await bcrypt.hash(password, 12);
 
-        const result = await db.query(
-            "INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id, name, email",
-            [rawName, rawEmail, hashedPassword]
-        );
+        const { data: user, error } = await supabase
+            .from("users")
+            .insert({
+                name: rawName,
+                email: rawEmail,
+                password: hashedPassword
+            })
+            .select("id, name, email")
+            .single();
 
-        res.status(201).json({
-            message: "Account created successfully! Redirecting to sign in...",
-            user: result.rows[0]
-        });
-    } catch (error) {
-        if (error.code === "23505") {
-            return res.status(409).json({
-                message: "An account with this email is already registered."
+        if (error) {
+            if (error.code === "23505") {
+                return res.status(409).json({
+                    message: "An account with this email is already registered."
+                });
+            }
+            console.error("Signup Supabase error:", error);
+            return res.status(500).json({
+                message: "Unable to create account right now. Please try again."
             });
         }
 
+        res.status(201).json({
+            message: "Account created successfully! Redirecting to sign in...",
+            user
+        });
+    } catch (error) {
         console.error("Signup error:", error);
         res.status(500).json({
             message: "Unable to create account right now. Please try again."
@@ -213,12 +224,19 @@ app.post("/login", async (req, res) => {
     }
 
     try {
-        const result = await db.query(
-            "SELECT id, name, email, password FROM users WHERE email = $1",
-            [rawEmail]
-        );
+        const { data: user, error } = await supabase
+            .from("users")
+            .select("id, name, email, password")
+            .eq("email", rawEmail)
+            .maybeSingle();
 
-        const user = result.rows[0];
+        if (error) {
+            console.error("Login Supabase error:", error);
+            return res.status(500).json({
+                message: "Unable to sign in right now. Please try again."
+            });
+        }
+
         if (!user) {
             return res.status(401).json({
                 message: "Invalid email or password."
@@ -318,21 +336,26 @@ app.post("/api/scan/url", requireApiAuth, async (req, res) => {
     try {
         const preview = truncatePreview(analysis.normalizedUrl || rawUrl, 160);
 
-        const insertResult = await db.query(
-            `INSERT INTO scans (user_id, scan_type, target_preview, risk_level, risk_score, indicators, summary)
-             VALUES ($1, 'url', $2, $3, $4, $5::jsonb, $6)
-             RETURNING id, created_at`,
-            [
-                req.session.userId,
-                preview,
-                analysis.riskLevel,
-                analysis.score,
-                JSON.stringify(analysis.indicators),
-                analysis.summary
-            ]
-        );
+        const { data: saved, error } = await supabase
+            .from("scans")
+            .insert({
+                user_id: req.session.userId,
+                scan_type: "url",
+                target_preview: preview,
+                risk_level: analysis.riskLevel,
+                risk_score: analysis.score,
+                indicators: analysis.indicators,
+                summary: analysis.summary
+            })
+            .select("id, created_at")
+            .single();
 
-        const saved = insertResult.rows[0];
+        if (error) {
+            console.error("URL scan Supabase error:", error);
+            return res.status(500).json({
+                message: "Scan completed, but failed to save scan record. Please try again."
+            });
+        }
 
         res.json({
             scanId: saved.id,
@@ -364,21 +387,26 @@ app.post("/api/scan/message", requireApiAuth, async (req, res) => {
     try {
         const preview = truncatePreview(rawMessage, 140);
 
-        const insertResult = await db.query(
-            `INSERT INTO scans (user_id, scan_type, target_preview, risk_level, risk_score, indicators, summary)
-             VALUES ($1, 'message', $2, $3, $4, $5::jsonb, $6)
-             RETURNING id, created_at`,
-            [
-                req.session.userId,
-                preview,
-                analysis.riskLevel,
-                analysis.score,
-                JSON.stringify(analysis.indicators),
-                analysis.summary
-            ]
-        );
+        const { data: saved, error } = await supabase
+            .from("scans")
+            .insert({
+                user_id: req.session.userId,
+                scan_type: "message",
+                target_preview: preview,
+                risk_level: analysis.riskLevel,
+                risk_score: analysis.score,
+                indicators: analysis.indicators,
+                summary: analysis.summary
+            })
+            .select("id, created_at")
+            .single();
 
-        const saved = insertResult.rows[0];
+        if (error) {
+            console.error("Message scan Supabase error:", error);
+            return res.status(500).json({
+                message: "Analysis completed, but failed to save scan record. Please try again."
+            });
+        }
 
         res.json({
             scanId: saved.id,
@@ -397,29 +425,44 @@ app.post("/api/scan/message", requireApiAuth, async (req, res) => {
 
 app.get("/api/dashboard", requireApiAuth, async (req, res) => {
     try {
-        const statsResult = await db.query(
-            `SELECT
-                COUNT(*)::int AS total_scans,
-                COUNT(*) FILTER (WHERE risk_level = 'safe')::int AS safe_count,
-                COUNT(*) FILTER (WHERE risk_level = 'suspicious')::int AS suspicious_count,
-                COUNT(*) FILTER (WHERE risk_level = 'dangerous')::int AS dangerous_count,
-                COUNT(*) FILTER (WHERE scan_type = 'url')::int AS url_scans,
-                COUNT(*) FILTER (WHERE scan_type = 'message')::int AS message_scans
-             FROM scans
-             WHERE user_id = $1`,
-            [req.session.userId]
-        );
+        const [allScansRes, recentScansRes] = await Promise.all([
+            supabase
+                .from("scans")
+                .select("risk_level, scan_type")
+                .eq("user_id", req.session.userId),
+            supabase
+                .from("scans")
+                .select("id, scan_type, target_preview, risk_level, risk_score, summary, created_at")
+                .eq("user_id", req.session.userId)
+                .order("created_at", { ascending: false })
+                .limit(10)
+        ]);
 
-        const recentResult = await db.query(
-            `SELECT id, scan_type, target_preview, risk_level, risk_score, summary, created_at
-             FROM scans
-             WHERE user_id = $1
-             ORDER BY created_at DESC
-             LIMIT 10`,
-            [req.session.userId]
-        );
+        if (allScansRes.error || recentScansRes.error) {
+            console.error(
+                "Dashboard Supabase error:",
+                allScansRes.error || recentScansRes.error
+            );
+            return res.status(500).json({
+                message: "Unable to load dashboard statistics."
+            });
+        }
 
-        const statsRow = statsResult.rows[0] || {};
+        const rows = allScansRes.data || [];
+        let safeCount = 0;
+        let suspiciousCount = 0;
+        let dangerousCount = 0;
+        let urlScans = 0;
+        let messageScans = 0;
+
+        for (const row of rows) {
+            if (row.risk_level === "safe") safeCount++;
+            else if (row.risk_level === "suspicious") suspiciousCount++;
+            else if (row.risk_level === "dangerous") dangerousCount++;
+
+            if (row.scan_type === "url") urlScans++;
+            else if (row.scan_type === "message") messageScans++;
+        }
 
         res.json({
             user: {
@@ -428,14 +471,14 @@ app.get("/api/dashboard", requireApiAuth, async (req, res) => {
                 email: req.session.userEmail
             },
             stats: {
-                totalScans: statsRow.total_scans || 0,
-                safeCount: statsRow.safe_count || 0,
-                suspiciousCount: statsRow.suspicious_count || 0,
-                dangerousCount: statsRow.dangerous_count || 0,
-                urlScans: statsRow.url_scans || 0,
-                messageScans: statsRow.message_scans || 0
+                totalScans: rows.length,
+                safeCount,
+                suspiciousCount,
+                dangerousCount,
+                urlScans,
+                messageScans
             },
-            recentScans: recentResult.rows
+            recentScans: recentScansRes.data || []
         });
     } catch (error) {
         console.error("Dashboard stats error:", error);
@@ -451,24 +494,27 @@ app.get("/api/scans", requireApiAuth, async (req, res) => {
     const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(25, Math.floor(rawLimit)) : 8;
 
     try {
-        const query = typeFilter
-            ? `SELECT id, scan_type, target_preview, risk_level, risk_score, summary, created_at
-               FROM scans
-               WHERE user_id = $1 AND scan_type = $2
-               ORDER BY created_at DESC
-               LIMIT $3`
-            : `SELECT id, scan_type, target_preview, risk_level, risk_score, summary, created_at
-               FROM scans
-               WHERE user_id = $1
-               ORDER BY created_at DESC
-               LIMIT $2`;
+        let query = supabase
+            .from("scans")
+            .select("id, scan_type, target_preview, risk_level, risk_score, summary, created_at")
+            .eq("user_id", req.session.userId)
+            .order("created_at", { ascending: false })
+            .limit(limit);
 
-        const params = typeFilter
-            ? [req.session.userId, typeFilter, limit]
-            : [req.session.userId, limit];
+        if (typeFilter) {
+            query = query.eq("scan_type", typeFilter);
+        }
 
-        const result = await db.query(query, params);
-        res.json({ scans: result.rows });
+        const { data, error } = await query;
+
+        if (error) {
+            console.error("Scan history Supabase error:", error);
+            return res.status(500).json({
+                message: "Unable to load scan history."
+            });
+        }
+
+        res.json({ scans: data || [] });
     } catch (error) {
         console.error("Scan history error:", error);
         res.status(500).json({
@@ -492,55 +538,19 @@ app.use((err, req, res, next) => {
 });
 
 // ==========================================
-// DATABASE SETUP & SERVER STARTUP
+// DATABASE VERIFICATION & SERVER STARTUP
 // ==========================================
-
-async function initializeDatabase() {
-    await db.query(`
-        CREATE TABLE IF NOT EXISTS users (
-            id SERIAL PRIMARY KEY,
-            name VARCHAR(255) NOT NULL,
-            email VARCHAR(255) UNIQUE NOT NULL,
-            password TEXT NOT NULL,
-            created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-        )
-    `);
-
-    await db.query(`
-        ALTER TABLE users
-        ADD COLUMN IF NOT EXISTS created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    `);
-
-    await db.query(`
-        CREATE TABLE IF NOT EXISTS scans (
-            id SERIAL PRIMARY KEY,
-            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-            scan_type VARCHAR(20) NOT NULL CHECK (scan_type IN ('url', 'message')),
-            target_preview TEXT NOT NULL,
-            risk_level VARCHAR(20) NOT NULL CHECK (risk_level IN ('safe', 'suspicious', 'dangerous')),
-            risk_score INTEGER NOT NULL CHECK (risk_score >= 0 AND risk_score <= 100),
-            indicators JSONB NOT NULL DEFAULT '[]'::jsonb,
-            summary TEXT NOT NULL,
-            created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-        )
-    `);
-
-    await db.query(`
-        CREATE INDEX IF NOT EXISTS idx_scans_user_created
-        ON scans (user_id, created_at DESC)
-    `);
-}
 
 async function startServer() {
     try {
-        await initializeDatabase();
-        console.log("CyberShield PostgreSQL Connected & Schema Verified!");
+        await verifySupabaseConnection();
+        console.log("CyberShield Supabase Connected & Schema Verified!");
 
         app.listen(PORT, () => {
             console.log(`CyberShield server running at http://localhost:${PORT}`);
         });
     } catch (error) {
-        console.error("Database setup failed:", error.message || error);
+        console.error("Supabase setup failed:", error.message || error);
         process.exit(1);
     }
 }
@@ -549,4 +559,4 @@ if (require.main === module) {
     startServer();
 }
 
-module.exports = { app, startServer, initializeDatabase };
+module.exports = { app, startServer };
